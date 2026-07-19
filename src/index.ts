@@ -3,9 +3,13 @@ import { config } from "./config.js";
 import { commands } from "./commands/index.js";
 import { startYoutubeAnnouncer } from "./features/youtubeAnnouncer.js";
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+});
 
-const commandsByName = new Map(commands.map((command) => [command.data.name, command]));
+const commandsByName = new Map(
+  commands.map((command) => [command.data.name, command]),
+);
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Hipper is online as ${readyClient.user.tag}`);
@@ -19,8 +23,24 @@ client.once(Events.ClientReady, (readyClient) => {
       pollIntervalMs: config.pollIntervalMs,
     });
   } else {
-    console.log("[youtube] Announcer disabled (YOUTUBE_* / ANNOUNCE_* vars not set).");
+    console.log(
+      "[youtube] Announcer disabled (YOUTUBE_* / ANNOUNCE_* vars not set).",
+    );
   }
+});
+
+const PING_REPLIES = [
+  "Huh?! You stupid, moronic, block-headed idiot! What do you want from me?",
+  "What exactly are you trying to accomplish by pinging me? I'm busy!",
+  "Pinging me isn't going to make me faster, you know. Idiot...",
+];
+
+client.on(Events.MessageCreate, async (message) => {
+  if (message.author.bot) return;
+  if (!client.user || !message.mentions.has(client.user)) return;
+
+  const reply = PING_REPLIES[Math.floor(Math.random() * PING_REPLIES.length)];
+  await message.reply(reply);
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
