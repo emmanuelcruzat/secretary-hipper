@@ -1,17 +1,22 @@
 import { createServer, type ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import type { ChatInputCommandInteraction } from "discord.js";
+import { config } from "../config.js";
 import { getClanTags, getNickname, revokeAccessToken, verifyAccessToken } from "../services/wg.js";
 import { getLink, setLink, type LinkedAccount } from "../utils/links.js";
 import { applyNickname, describeNicknameResult, formatNickname } from "./nicknames.js";
 
 const PENDING_TTL_MS = 10 * 60 * 1000;
 const CALLBACK_PREFIX = "/auth/wargaming/";
+// Short link for the Discord button (buttons allow 512 characters; Wargaming's
+// sign-in link is longer), which forwards to Wargaming.
+const START_PREFIX = "/auth/start/";
 
 interface PendingSignIn {
   discordUserId: string;
   interaction: ChatInputCommandInteraction;
   expiresAt: number;
+  loginUrl?: string;
 }
 
 // One-time codes, each tied to the Discord user who ran /link. In memory on
@@ -39,8 +44,18 @@ export function createSignIn(publicUrl: string, interaction: ChatInputCommandInt
   return `${publicUrl}${CALLBACK_PREFIX}${state}`;
 }
 
+const stateOf = (redirectUri: string) => redirectUri.slice(redirectUri.lastIndexOf("/") + 1);
+
+/** Stores Wargaming's sign-in link and returns a short link to it for the Discord button. */
+export function shortSignInUrl(publicUrl: string, redirectUri: string, loginUrl: string): string {
+  const state = stateOf(redirectUri);
+  const entry = pending.get(state);
+  if (entry) entry.loginUrl = loginUrl;
+  return `${publicUrl}${START_PREFIX}${state}`;
+}
+
 export function cancelSignIn(redirectUri: string) {
-  pending.delete(redirectUri.slice(redirectUri.lastIndexOf("/") + 1));
+  pending.delete(stateOf(redirectUri));
 }
 
 // ---- Web server ----
@@ -157,6 +172,17 @@ export function startWebServer(port: number) {
       return;
     }
 
+    if (req.method === "GET" && url.pathname.startsWith(START_PREFIX)) {
+      const entry = pending.get(url.pathname.slice(START_PREFIX.length));
+      if (!entry?.loginUrl || entry.expiresAt <= Date.now()) {
+        sendPage(res, 400, "Link expired", "I couldn't use this sign-in link, because it expired or was already used. Run <code>/link</code> in Discord again.");
+        return;
+      }
+      res.writeHead(302, { Location: entry.loginUrl, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+      res.end();
+      return;
+    }
+
     if (url.pathname === "/") {
       res.writeHead(200, { "Content-Type": "text/plain" });
       res.end("Secretary Hipper is online.");
@@ -167,6 +193,16 @@ export function startWebServer(port: number) {
     res.end("Not found");
   });
 
-  server.listen(port, () => console.log(`[web] Listening on port ${port}`));
+  server.listen(port, () => {
+    console.log(`[web] Listening on port ${port}`);
+    // Print the sign-in return address so a bad PUBLIC_URL is easy to spot.
+    const base = config.publicUrl ?? "";
+    let host = "";
+    try {
+      host = new URL(base).host;
+    } catch {}
+    if (host && !host.includes("$")) console.log(`[web] Sign-in returns to ${base}${CALLBACK_PREFIX}…`);
+    else console.warn(`[web] PUBLIC_URL looks wrong ("${base}"). /link won't work until it's a full address like https://your-app.up.railway.app`);
+  });
   return server;
 }

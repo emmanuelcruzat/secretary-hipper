@@ -8,7 +8,7 @@ import {
 } from "discord.js";
 import { config } from "../config.js";
 import { getLoginUrl } from "../services/wg.js";
-import { cancelSignIn, createSignIn } from "../features/wgSignIn.js";
+import { cancelSignIn, createSignIn, shortSignInUrl } from "../features/wgSignIn.js";
 
 export const data = new SlashCommandBuilder()
   .setName("link")
@@ -31,7 +31,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const button = new ButtonBuilder()
       .setStyle(ButtonStyle.Link)
       .setLabel("Sign in with Wargaming")
-      .setURL(loginUrl);
+      .setURL(shortSignInUrl(config.publicUrl, redirectUri, loginUrl));
 
     await interaction.editReply({
       content:

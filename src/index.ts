@@ -9,7 +9,6 @@ import { startClanActivity } from "./features/clanActivity.js";
 import { startWeeklyLeaderboard } from "./features/leaderboard.js";
 import { startWw2Daily } from "./features/ww2.js";
 import { startPersonality } from "./features/personality.js";
-import { startStatus } from "./features/status.js";
 
 if (config.publicUrl) {
   startWebServer(config.port);
@@ -29,7 +28,6 @@ const commandsByName = new Map(
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Hipper is online as ${readyClient.user.tag}`);
-  startStatus(readyClient);
 
   // Warm the ship list so /ship autocomplete has data right away.
   getAllShips()
