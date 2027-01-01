@@ -27,10 +27,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await interaction.editReply({ embeds: [buildStatsEmbed(stats)] });
   } catch (err) {
     if (err instanceof HiddenProfileError) {
-      await interaction.editReply(`**${err.nickname ?? "That player"}** has hidden their stats. Nothing I can do about that.`);
+      await interaction.editReply(`I couldn't read **${err.nickname ?? "that player"}**'s stats, because they're hidden. Nothing I can do about that.`);
       return;
     }
     console.error("Error in /stats:", err);
-    await interaction.editReply("Something went wrong fetching stats. Try again in a moment.");
+    await interaction.editReply("I couldn't get those stats. Try again in a moment.");
   }
 }

@@ -29,7 +29,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
     if (!d || d.getUTCMonth() !== +m![2] - 1 || !isDuringWar(d)) {
       await interaction.reply({
-        content: "Give a date during the war, like `1939-09-03`.",
+        content: "I couldn't find a briefing for that. Give me a date during the war, like `1939-09-03`.",
         flags: PRIVATE,
       });
       return;
@@ -54,6 +54,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await interaction.editReply({ embeds: [buildDispatchEmbed(warDate, dispatches)] });
   } catch (err) {
     console.error(`Error in /ww2 (${formatWarDate(warDate)}):`, err);
-    await interaction.editReply("The wire's down. Try again in a moment.");
+    await interaction.editReply("I couldn't get today's reports. The wire's down, so try again in a moment.");
   }
 }

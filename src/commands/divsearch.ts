@@ -102,14 +102,14 @@ export async function handleButton(interaction: ButtonInteraction) {
   const [, action, id] = interaction.customId.split(":");
   const div = divs.get(id);
   if (!div || div.closed) {
-    await interaction.reply({ content: "This division post has expired.", flags: MessageFlags.Ephemeral });
+    await interaction.reply({ content: "I can't do anything with this division post anymore, because it has expired.", flags: MessageFlags.Ephemeral });
     return;
   }
   const user = interaction.user.id;
 
   if (action === "close") {
     if (user !== div.hostId) {
-      await interaction.reply({ content: "Only the host can close this.", flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: "I can't let you close this. Only the host can.", flags: MessageFlags.Ephemeral });
       return;
     }
     div.closed = true;
@@ -122,7 +122,7 @@ export async function handleButton(interaction: ButtonInteraction) {
     if (div.members.includes(user)) {
       div.members = div.members.filter((m) => m !== user);
     } else if (div.members.length >= DIV_SIZE) {
-      await interaction.reply({ content: "This division is full.", flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: "I couldn't add you, because this division is already full.", flags: MessageFlags.Ephemeral });
       return;
     } else {
       div.members.push(user);

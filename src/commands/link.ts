@@ -17,7 +17,7 @@ export const data = new SlashCommandBuilder()
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!config.publicUrl) {
     await interaction.reply({
-      content: "Account linking isn't set up on this bot yet (PUBLIC_URL is missing).",
+      content: "I can't link accounts yet, because my web address isn't set up (PUBLIC_URL is missing).",
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -41,6 +41,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   } catch (err) {
     cancelSignIn(redirectUri);
     console.error("Error in /link:", err);
-    await interaction.editReply("Couldn't reach Wargaming to start sign-in. Try again in a moment.");
+    // Wargaming's error codes (e.g. INVALID_IP_ADDRESS) are safe to show and make problems easy to spot.
+    const reason = err instanceof Error ? err.message : String(err);
+    await interaction.editReply(`I couldn't reach Wargaming to start your sign-in (\`${reason}\`). Try again in a moment.`);
   }
 }

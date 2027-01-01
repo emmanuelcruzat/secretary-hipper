@@ -31,7 +31,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return await activity(interaction);
   } catch (err) {
     console.error("Error in /clan:", err);
-    await interaction.editReply("Something went wrong fetching clan data. Try again in a moment.");
+    await interaction.editReply("I couldn't get the clan data from Wargaming. Try again in a moment.");
   }
 }
 
@@ -40,7 +40,7 @@ async function info(interaction: ChatInputCommandInteraction) {
   const found = await findClanByTag(tag);
   const clan = found && (await getClanInfo(found.clanId));
   if (!clan) {
-    await interaction.editReply(`No clan found with tag \`[${tag}]\`.`);
+    await interaction.editReply(`I couldn't find a clan with the tag \`[${tag}]\`.`);
     return;
   }
 
@@ -60,7 +60,7 @@ async function info(interaction: ChatInputCommandInteraction) {
 
 async function activity(interaction: ChatInputCommandInteraction) {
   if (!config.clanTag) {
-    await interaction.editReply("Clan tracking isn't set up yet (CLAN_TAG is missing).");
+    await interaction.editReply("I can't track the clan yet, because nobody told me which one it is (CLAN_TAG is missing).");
     return;
   }
   const period = (interaction.options.getString("period") ?? "week") as "week" | "all";

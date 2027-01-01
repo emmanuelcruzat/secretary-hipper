@@ -9,6 +9,7 @@ import { startClanActivity } from "./features/clanActivity.js";
 import { startWeeklyLeaderboard } from "./features/leaderboard.js";
 import { startWw2Daily } from "./features/ww2.js";
 import { startPersonality } from "./features/personality.js";
+import { startStatus } from "./features/status.js";
 
 if (config.publicUrl) {
   startWebServer(config.port);
@@ -28,6 +29,7 @@ const commandsByName = new Map(
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Hipper is online as ${readyClient.user.tag}`);
+  startStatus(readyClient);
 
   // Warm the ship list so /ship autocomplete has data right away.
   getAllShips()
@@ -83,7 +85,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     } catch (err) {
       console.error(`Error handling button ${interaction.customId}:`, err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: "That didn't work. Try again.", flags: MessageFlags.Ephemeral }).catch(() => {});
+        await interaction.reply({ content: "I couldn't do that. Try again.", flags: MessageFlags.Ephemeral }).catch(() => {});
       }
     }
     return;
@@ -98,7 +100,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     await command.execute(interaction);
   } catch (err) {
     console.error(`Error executing /${interaction.commandName}:`, err);
-    const errorMessage = "There was an error running this command.";
+    const errorMessage = "I couldn't finish that. Something went wrong on my end.";
     if (interaction.replied || interaction.deferred) {
       await interaction.editReply(errorMessage);
     } else {

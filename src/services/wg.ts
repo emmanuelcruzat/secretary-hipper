@@ -8,6 +8,9 @@ import type {
 } from "../types.js";
 
 const BASE_URL = `https://api.worldofwarships.${config.wgRegion}/wows`;
+// Sign-in lives on the shared Wargaming.net ID API (WoWS has no auth methods of its own).
+// Accounts are the same across Wargaming games, so the account_id works for WoWS too.
+const AUTH_BASE_URL = `https://api.worldoftanks.${config.wgRegion}/wot`;
 
 interface WgEnvelope<T> {
   status: "ok" | "error";
@@ -21,7 +24,7 @@ async function wgRequest<T>(
   params: Record<string, string>,
   { method = "GET" }: { method?: "GET" | "POST" } = {},
 ): Promise<WgEnvelope<T>> {
-  const url = new URL(`${BASE_URL}${path}`);
+  const url = new URL(`${path.startsWith("/auth/") ? AUTH_BASE_URL : BASE_URL}${path}`);
   const form = new URLSearchParams({ application_id: config.wgApiKey, ...params });
 
   // POST keeps secrets like access tokens out of URLs (and therefore out of logs).

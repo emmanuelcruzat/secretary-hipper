@@ -22,11 +22,11 @@ const ROWS: { label: string; key: keyof DerivedStats; fmt: (n: number) => string
 
 async function lookup(name: string) {
   const p = await searchPlayer(name);
-  if (!p) return { error: `No player found with nickname \`${name}\`.` };
+  if (!p) return { error: `I couldn't find a player named \`${name}\`.` };
   try {
     return { stats: await getPlayerStats(p.account_id) };
   } catch (err) {
-    if (err instanceof HiddenProfileError) return { error: `**${p.nickname}**'s profile is hidden.` };
+    if (err instanceof HiddenProfileError) return { error: `I couldn't read **${p.nickname}**'s stats, because their profile is hidden.` };
     throw err;
   }
 }
@@ -39,7 +39,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     if (!name2) {
       const link = await getLink(interaction.user.id);
       if (!link) {
-        await interaction.editReply("Give a `player2`, or `/link` your account to compare against yourself.");
+        await interaction.editReply("I can't compare you to anyone without a `player2`. Give me one, or `/link` your account to compare against yourself.");
         return;
       }
       name2 = link.nickname;
@@ -70,6 +70,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await interaction.editReply({ embeds: [embed] });
   } catch (err) {
     console.error("Error in /compare:", err);
-    await interaction.editReply("Something went wrong comparing those players. Try again in a moment.");
+    await interaction.editReply("I couldn't compare those players. Try again in a moment.");
   }
 }

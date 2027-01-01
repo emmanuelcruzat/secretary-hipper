@@ -16,7 +16,7 @@ export async function resolvePlayer(
 
   if (nickname) {
     const player = await searchPlayer(nickname);
-    if (!player) return { ok: false, message: `No player found with nickname \`${nickname}\`.` };
+    if (!player) return { ok: false, message: `I couldn't find a player named \`${nickname}\`.` };
     return { ok: true, accountId: player.account_id, nickname: player.nickname };
   }
 
@@ -25,7 +25,7 @@ export async function resolvePlayer(
     return {
       ok: false,
       message:
-        "You haven't linked a WoWS account yet. Use `/link` to sign in with Wargaming, or pass a `player` name.",
+        "I couldn't tell who you are, because you haven't linked a WoWS account. Use `/link` to sign in with Wargaming, or give me a `player` name.",
     };
   }
   return { ok: true, accountId: link.accountId, nickname: link.nickname };

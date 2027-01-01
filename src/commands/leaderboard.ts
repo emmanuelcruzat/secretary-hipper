@@ -21,6 +21,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     });
   } catch (err) {
     console.error("Error in /leaderboard:", err);
-    await interaction.editReply("Something went wrong building the leaderboard. Try again in a moment.");
+    await interaction.editReply("I couldn't put the leaderboard together. Try again in a moment.");
   }
 }

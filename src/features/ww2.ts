@@ -48,9 +48,14 @@ export interface Dispatch {
   naval: boolean;
 }
 
-const NAVAL = /\b(navy|naval|ship|ships|battleship|cruiser|destroyer|carrier|submarine|u-boat|fleet|convoy|sunk|sank|scuttled|torpedo\w*|kriegsmarine|royal navy|hms|uss|ijn|admiral|sea|strait|harbou?r)\b/i;
+const NAVAL = /\b(navy|naval|ship|ships|battleship|cruiser|destroyer|carrier|submarines?|u-boats?|u-\d+|warships?|fleet|convoy|sunk|sank|scuttled|torpedo\w*|kriegsmarine|royal navy|hms|uss|ijn|admiral|sea|strait|harbou?r)\b/i;
 // Actual fighting on land or in the air (naval actions are caught first by NAVAL).
-const COMBAT = /\b(battles?|attack\w*|invade[sd]?|invasion|troops|forces|army|armies|divisions?|regiments?|brigades?|paratroop\w*|bomb\w*|air raids?|aircraft|planes|fighters|bombers|shot down|raf|luftwaffe|offensive|counter-?offensive|front|advance[sd]?|retreat\w*|recaptur\w*|captur\w*|operation \w+|d-day|siege|besieged|casualties|artillery|tanks?|fighting|fought|landings?|landed|evacuat\w*|halted|overran|occupied|occupation|surrender\w*|defeat\w*|victory|guerrillas?|partisans?|massacre\w*|killed)\b/i;
+const COMBAT = /\b(battles?|attack\w*|invade[sd]?|invasion|troops|forces|army|armies|divisions?|regiments?|brigades?|paratroop\w*|bomb\w*|air raids?|aircraft|planes|fighters|bombers|shot down|raf|luftwaffe|offensive|counter-?offensive|front|advance[sd]?|retreat\w*|recaptur\w*|captur\w*|operation \w+|d-day|siege|besieged|casualties|artillery|tanks?|fighting|fought|landings?|landed|evacuat\w*|halted|overran|occupied|occupation|surrender\w*|defeat\w*|victory|guerrillas?|partisans?|massacre\w*|killed|took(?! office)|fell to|withdrew|withdrawal|bridgeheads?|encircl\w*|liberat\w*|escort missions?)\b/i;
+
+// Sports and entertainment news isn't war news; these lines get dropped unless
+// they also mention the war itself.
+const OFF_TOPIC = /\b(football|baseball|basketball|hockey|boxing|boxer|golf|tennis|cricket|rugby|olympic\w*|world series|stanley cup|kentucky derby|\w+ bowl|heavyweight|championship|sportswriters|nfl|nhl|mlb|home runs?|touchdowns?|batting|pitcher|quarterback|films?|movies?|premiered?|academy awards?|oscars?|broadway|billboard|hit songs?|albums?|singles? chart|comic (book|strip)s?|cartoons?|disney|hollywood|novels?|best ?sellers?|ascap)\b/i;
+const WAR_MENTION = /\b(war|wartime|military|soldiers|troops|bomb\w*|air raids?|propaganda|blackout|rationing|nazi\w*|hitler|mussolini|churchill)\b/i;
 
 // Month pages barely change; cache them for the day.
 const monthCache = new Map<string, { expires: number; wikitext: string }>();
@@ -135,6 +140,7 @@ export async function getDispatches(warDate: Date): Promise<Dispatch[]> {
     if (/^\s*'''\s*(Born|Died)\s*:?\s*'''/i.test(raw)) continue;
     const text = cleanWikitext(raw);
     if (text.length < 15) continue;
+    if (OFF_TOPIC.test(text) && !WAR_MENTION.test(text)) continue; // sports, films and the like
     dispatches.push({ text, naval: NAVAL.test(text) });
   }
   return dispatches;

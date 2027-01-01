@@ -6,7 +6,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!interaction.guild) {
-    await interaction.reply({ content: "This only works in a server.", ephemeral: true });
+    await interaction.reply({ content: "I can't check events here. Try this in a server.", ephemeral: true });
     return;
   }
   await interaction.deferReply();
@@ -32,6 +32,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     });
   } catch (err) {
     console.error("Error in /schedule:", err);
-    await interaction.editReply("Something went wrong fetching events. Try again in a moment.");
+    await interaction.editReply("I couldn't get the server's events. Try again in a moment.");
   }
 }

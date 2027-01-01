@@ -24,7 +24,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     url = new URL(link);
     if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error();
   } catch {
-    await interaction.reply({ content: "That doesn't look like a link. Paste the full URL, starting with https://", flags: MessageFlags.Ephemeral });
+    await interaction.reply({ content: "I couldn't read that as a link. Paste the full URL, starting with https://", flags: MessageFlags.Ephemeral });
     return;
   }
 

@@ -82,15 +82,15 @@ async function handleCallback(res: ServerResponse, url: URL) {
   pending.delete(state); // one use only, whatever happens next
 
   if (!entry || entry.expiresAt <= Date.now()) {
-    sendPage(res, 400, "Link expired", "This sign-in link has expired or was already used. Run <code>/link</code> in Discord again.");
+    sendPage(res, 400, "Link expired", "I couldn't use this sign-in link, because it expired or was already used. Run <code>/link</code> in Discord again.");
     return;
   }
 
   const q = url.searchParams;
   const accessToken = q.get("access_token");
   if (q.get("status") !== "ok" || !accessToken) {
-    sendPage(res, 400, "Sign-in cancelled", "Nothing was linked. Run <code>/link</code> in Discord to try again.");
-    await entry.interaction.editReply({ content: "Sign-in was cancelled. Nothing was linked.", components: [] }).catch(() => {});
+    sendPage(res, 400, "Sign-in cancelled", "I didn't link anything. Run <code>/link</code> in Discord to try again.");
+    await entry.interaction.editReply({ content: "You cancelled the sign-in, so I didn't link anything.", components: [] }).catch(() => {});
     return;
   }
 
@@ -100,7 +100,7 @@ async function handleCallback(res: ServerResponse, url: URL) {
     verified = await verifyAccessToken(accessToken);
   } catch (err) {
     console.warn("[link] Token verification failed:", err);
-    sendPage(res, 400, "Couldn't verify sign-in", "Wargaming didn't confirm this sign-in. Run <code>/link</code> in Discord to try again.");
+    sendPage(res, 400, "Couldn't verify sign-in", "I couldn't confirm this sign-in with Wargaming. Run <code>/link</code> in Discord to try again.");
     return;
   }
   await revokeAccessToken(verified.accessToken);
@@ -152,7 +152,7 @@ export function startWebServer(port: number) {
     if (req.method === "GET" && url.pathname.startsWith(CALLBACK_PREFIX)) {
       handleCallback(res, url).catch((err) => {
         console.error("[link] Callback error:", err);
-        if (!res.headersSent) sendPage(res, 500, "Something went wrong", "Run <code>/link</code> in Discord to try again.");
+        if (!res.headersSent) sendPage(res, 500, "Something went wrong", "I couldn't finish linking your account. Run <code>/link</code> in Discord to try again.");
       });
       return;
     }

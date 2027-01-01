@@ -397,7 +397,7 @@ src/
 | Problem | Cause and fix |
 |---|---|
 | `INVALID_IP_ADDRESS` from Wargaming | Your Wargaming app only accepts allowed IPs. Add the machine's public IP (`curl https://api.ipify.org`) in the Wargaming developer room, keeping the existing ones. Changes can take a while to apply. |
-| `/link` says linking isn't set up | `PUBLIC_URL` isn't set |
+| `/link` says "I can't link accounts yet" | `PUBLIC_URL` isn't set |
 | Linked, but nickname didn't change | Hipper needs Manage Nicknames, and her role must be above yours. She can never rename the server owner. |
 | `/notify` says it can't change roles | Hipper needs Manage Roles, and her role must be above the announcement role |
 | No Discord event for an upcoming stream | Hipper needs Manage Events |

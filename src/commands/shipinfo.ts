@@ -20,7 +20,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   try {
     const ship = await resolveShip(input);
     if (!ship) {
-      await interaction.editReply(`No ship found matching \`${input}\`.`);
+      await interaction.editReply(`I couldn't find a ship called \`${input}\`.`);
       return;
     }
     const details = await getShipDetails(ship.ship_id);
@@ -56,6 +56,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await interaction.editReply({ embeds: [embed] });
   } catch (err) {
     console.error("Error in /shipinfo:", err);
-    await interaction.editReply("Something went wrong fetching that ship. Try again in a moment.");
+    await interaction.editReply("I couldn't get that ship's details. Try again in a moment.");
   }
 }

@@ -9,7 +9,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!config.youtube) {
-    await interaction.reply({ content: "The YouTube channel isn't set up on this bot.", ephemeral: true });
+    await interaction.reply({ content: "I can't check YouTube, because nobody told me which channel to watch.", ephemeral: true });
     return;
   }
   await interaction.deferReply();
@@ -17,7 +17,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const id = await fetchLatestVideoId(config.youtube.channelId);
     const details = id && (await fetchVideoDetails(id, config.youtube.apiKey));
     if (!details) {
-      await interaction.editReply("Couldn't find any videos. Did someone delete everything?");
+      await interaction.editReply("I couldn't find any videos. Did someone delete everything?");
       return;
     }
     const embed = buildAnnouncementEmbed(details);
@@ -25,6 +25,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await interaction.editReply({ embeds: [embed] });
   } catch (err) {
     console.error("Error in /latest:", err);
-    await interaction.editReply("Something went wrong reaching YouTube. Try again in a moment.");
+    await interaction.editReply("I couldn't reach YouTube. Try again in a moment.");
   }
 }

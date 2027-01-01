@@ -83,7 +83,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   try {
     const ship = await resolveShip(shipInput);
     if (!ship) {
-      await interaction.editReply(`No ship found matching \`${shipInput}\`.`);
+      await interaction.editReply(`I couldn't find a ship called \`${shipInput}\`.`);
       return;
     }
 
@@ -95,7 +95,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
     const stats = await getShipStats(player.accountId, ship.ship_id);
     if (stats === "hidden") {
-      await interaction.editReply(`**${player.nickname}**'s profile is hidden.`);
+      await interaction.editReply(`I couldn't read **${player.nickname}**'s stats, because their profile is hidden.`);
       return;
     }
     if (!stats) {
@@ -110,6 +110,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     });
   } catch (err) {
     console.error("Error in /ship:", err);
-    await interaction.editReply("Something went wrong fetching ship stats. Try again in a moment.");
+    await interaction.editReply("I couldn't get those ship stats. Try again in a moment.");
   }
 }
