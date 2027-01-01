@@ -6,6 +6,8 @@ const STATE_PATH = fileURLToPath(new URL("../../data/state.json", import.meta.ur
 
 export interface AnnouncerState {
   lastVideoId?: string;
+  /** An announced upcoming stream we are waiting on to go live. */
+  watchingVideoId?: string;
 }
 
 export async function readState(): Promise<AnnouncerState> {

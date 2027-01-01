@@ -46,6 +46,7 @@ export async function fetchVideoDetails(
         liveBroadcastContent: "live" | "upcoming" | "none";
         thumbnails: Record<string, { url: string }>;
       };
+      liveStreamingDetails?: { scheduledStartTime?: string };
     }>;
   };
 
@@ -63,6 +64,8 @@ export async function fetchVideoDetails(
     title: item.snippet.title,
     thumbnailUrl: thumbnail?.url ?? "",
     isLive: item.snippet.liveBroadcastContent === "live",
+    isUpcoming: item.snippet.liveBroadcastContent === "upcoming",
+    scheduledStartTime: item.liveStreamingDetails?.scheduledStartTime,
     channelTitle: item.snippet.channelTitle,
   };
 }

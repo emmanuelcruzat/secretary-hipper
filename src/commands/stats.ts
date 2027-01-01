@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
-import { searchPlayer, getPlayerStats } from "../services/wg.js";
+import { getPlayerStats, HiddenProfileError } from "../services/wg.js";
 import { buildStatsEmbed } from "../utils/embeds.js";
+import { resolvePlayer } from "../utils/resolvePlayer.js";
 
 export const data = new SlashCommandBuilder()
   .setName("stats")
@@ -8,24 +9,27 @@ export const data = new SlashCommandBuilder()
   .addStringOption((option) =>
     option
       .setName("player")
-      .setDescription("In-game nickname")
-      .setRequired(true),
+      .setDescription("In-game nickname (defaults to your linked account)")
+      .setRequired(false),
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  const nickname = interaction.options.getString("player", true);
   await interaction.deferReply();
 
   try {
-    const player = await searchPlayer(nickname);
-    if (!player) {
-      await interaction.editReply(`No player found with nickname \`${nickname}\`.`);
+    const player = await resolvePlayer(interaction);
+    if (!player.ok) {
+      await interaction.editReply(player.message);
       return;
     }
 
-    const stats = await getPlayerStats(player.account_id);
+    const stats = await getPlayerStats(player.accountId);
     await interaction.editReply({ embeds: [buildStatsEmbed(stats)] });
   } catch (err) {
+    if (err instanceof HiddenProfileError) {
+      await interaction.editReply(`**${err.nickname ?? "That player"}** has hidden their stats. Nothing I can do about that.`);
+      return;
+    }
     console.error("Error in /stats:", err);
     await interaction.editReply("Something went wrong fetching stats. Try again in a moment.");
   }
